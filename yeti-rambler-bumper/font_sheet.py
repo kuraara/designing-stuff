@@ -8,6 +8,7 @@ bottle the name goes, and the thinnest stroke (the narrowest part of any letter)
 for raised TPU letters.
 
     python3 font_sheet.py                          # img/font_options.png
+    python3 font_sheet.py --group blackletter      # img/font_options_blackletter.png
     python3 font_sheet.py --name Kuraara --len 95 --cap-max 30 --bottle-d 86 --band-h 60
 
 Needs OpenSCAD 2021+, shapely, matplotlib.
@@ -36,6 +37,17 @@ FONTS = [
     ("Permanent Marker:style=Regular", "PermanentMarker-Regular.ttf", "hand-lettered marker"),
     ("Kaushan Script:style=Regular", "KaushanScript-Regular.ttf", "brush script"),
 ]
+
+# Open-licence blackletter (Old English / gothic) fonts
+BLACKLETTER = [
+    ("UnifrakturCook:style=Bold", "UnifrakturCook-Bold.ttf", "heavy textura"),
+    ("Grenze Gotisch:style=Black", "GrenzeGotisch-Black.ttf", "condensed textura"),
+    ("Texturina:style=72pt Black", "Texturina-Black.ttf", "textura, easier to read"),
+    ("UnifrakturMaguntia:style=Book", "UnifrakturMaguntia-Book.ttf", "classic fraktur"),
+    ("Pirata One:style=Regular", "PirataOne-Regular.ttf", "simplified blackletter"),
+    ("New Rocker:style=Regular", "NewRocker-Regular.ttf", "decorative rock blackletter"),
+]
+GROUPS = {"main": (FONTS, "font_options.png"), "blackletter": (BLACKLETTER, "font_options_blackletter.png")}
 
 
 def svg_rings(text):
@@ -87,14 +99,17 @@ def main():
     ap.add_argument("--cap-max", type=float, default=30.0, help="tallest capitals allowed, mm")
     ap.add_argument("--bottle-d", type=float, default=86.0, help="bottle diameter, mm")
     ap.add_argument("--band-h", type=float, default=60.0, help="band height, mm")
-    ap.add_argument("--out", default=str(HERE / "img" / "font_options.png"))
+    ap.add_argument("--group", choices=GROUPS, default="main")
+    ap.add_argument("--out", help="default img/<font_options...>.png for the group")
     a = ap.parse_args()
+    fonts, fname = GROUPS[a.group]
+    a.out = a.out or str(HERE / "img" / fname)
 
     circ = math.pi * a.bottle_d
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
-        for i, (font, file, desc) in enumerate(FONTS, 1):
+        for i, (font, file, desc) in enumerate(fonts, 1):
             h = outline(font, file, "H", 10, work)
             cap10 = h.bounds[3] - h.bounds[1]
             g10 = outline(font, file, a.name, 10, work)

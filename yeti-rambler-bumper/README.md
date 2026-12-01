@@ -1,6 +1,6 @@
 # YETI Rambler 26 oz bumper band: TPU, with "Kuraara" — v0.0
 
-A 60 mm tall TPU band that stretches round the middle of a YETI Rambler 26 oz bottle (Chug cap), with "Kuraara" raised on the side. Status: **v0.0, choosing a font; nothing modelled yet.** 1 Dec 2026.
+A 60 mm tall TPU band that stretches round the middle of a YETI Rambler 26 oz bottle (Chug cap), with "Kuraara" raised on the side. Status: **v0.0, font chosen (GothicE or Olde English), waiting on the font files; nothing modelled yet.** 1 Dec 2026.
 
 ## Request (verbatim)
 
@@ -10,6 +10,10 @@ A 60 mm tall TPU band that stretches round the middle of a YETI Rambler 26 oz bo
 > Go with 6cm high and show me some possible fonts first. Not the bubble type fonts used on the kids ones
 
 Attached: one photo, kept in `img/photos/`. `20261201_072901_label` is the bottle's barcode label: *RAMBLER 26 OZ BOTTLE CHUG GS9501-1, BLACK*.
+
+1 Dec 2026, 15:50 (after the first font sheet):
+
+> Use GothicE or Olde English
 
 Printer: Prusa i3 MK3S+. Project preference: functional over pretty, faster over perfect; TPU first.
 
@@ -23,7 +27,35 @@ Printer: Prusa i3 MK3S+. Project preference: functional over pretty, faster over
 
 The fit depends on the real diameter (a stretch fit, a fraction of a millimetre smaller than the bottle), so the listed 86 is only for laying out the fonts.
 
-## Font options
+## Chosen: GothicE or Olde English (blackletter)
+
+Neither font could be fetched from the build workspace, which only reaches GitHub and package registries, not dafont or 1001fonts.
+
+| Font | What it is | Licence | In the repo? |
+|---|---|---|---|
+| **GothicE** | TrueType version of AutoCAD's Gothic English font. Copyright 1996 Autodesk; ships with AutoCAD | Autodesk's, not free to redistribute | **No.** Put the .ttf in `fonts/local/` (git-ignored). The STL made from it is fine to keep |
+| **Olde English** | Dieter Steffmann, 2003, textura blackletter | Freeware; Steffmann gives his fonts away free, including for commercial use | Yes, with his readme |
+
+**Needed: the .ttf files.** Attach `GothicE.ttf` (Windows Fonts folder, or AutoCAD's Fonts folder) and/or `OldeEnglish.ttf` (dafont / 1001fonts, "Olde English" by Dieter Steffmann).
+
+**TPU check for blackletter.** These faces have hairlines: thin joins, diamond tips, thin horizontals. Under ~1.5 mm, raised TPU letters print poorly. With the real files, the sheet will measure each font's thinnest stroke. If it's thin, the generator can thicken the letters by offsetting the outline 0.3–0.5 mm. That keeps the shape but fills the hairlines in.
+
+### Open-licence blackletter, for comparison or as a fallback
+
+![blackletter options](img/font_options_blackletter.png)
+
+| # | Font | Style | Capitals at 95 mm long | Thinnest stroke |
+|---|---|---|---|---|
+| 1 | UnifrakturCook Bold | heavy textura, the closest to Olde English | 27 mm | 1.4 mm |
+| 2 | Grenze Gotisch Black | condensed textura | 19 mm | 0.9 mm (thin) |
+| 3 | Texturina Black | textura, easier to read | 18 mm | 1.2 mm (thin) |
+| 4 | UnifrakturMaguntia | classic fraktur | 24 mm | 0.5 mm (too thin) |
+| 5 | Pirata One | simplified blackletter | 28 mm | 1.4 mm |
+| 6 | New Rocker | decorative rock blackletter | 23 mm | 1.6 mm |
+
+All are SIL OFL from Google Fonts, bundled with licences. Grenze Gotisch and Texturina are static instances made from variable fonts (wght 900; Texturina at opsz 72). `python3 font_sheet.py --group blackletter` regenerates the sheet.
+
+## Font options (first sheet, not chosen)
 
 ![font options](img/font_options.png)
 
@@ -54,7 +86,7 @@ Regenerate: `python3 font_sheet.py` (options: `--name`, `--len`, `--cap-max`, `-
 
 ## Open questions
 
-- **Font**: pick from the sheet.
+- **Font files**: GothicE and/or Olde English .ttf, as above. Then pick between them.
 - **Diameter at the middle**: calipers, please (the band's fit depends on it).
 - **Height on the bottle**: centred on the middle of the body, or a set distance up from the base?
 
@@ -62,6 +94,7 @@ Regenerate: `python3 font_sheet.py` (options: `--name`, `--len`, `--cap-max`, `-
 
 | File | Purpose |
 |---|---|
-| `font_sheet.py` | renders `img/font_options.png` from the bundled fonts |
-| `fonts/` | the ten fonts + licences |
+| `font_sheet.py` | renders `img/font_options.png` (`--group main`) and `img/font_options_blackletter.png` (`--group blackletter`) from the bundled fonts |
+| `fonts/` | the bundled fonts + licences |
+| `fonts/local/` | fonts that can't be published (GothicE): git-ignored |
 | `img/photos/` | the label photo from the request |
